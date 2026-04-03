@@ -1,0 +1,15 @@
+# VitalAlly — project context
+
+## Stack
+- **Runtime / app**: Expo (SDK 54), React 19, React Native, **expo-router** for navigation.
+- **Styling**: **NativeWind v4** (Tailwind CSS for RN). Prefer `className` on components and shared design tokens in `tailwind.config.js`.
+- **Backend / data**: **Supabase** (PostgreSQL, auth, storage, realtime as needed). Use the JS client; keep keys out of source (env only).
+- **AI**: **Google Gemini API** for model calls. Centralize prompts and API usage under `services/`.
+
+## Conventions
+- TypeScript strict mode; reuse path alias `@/` for imports from the repo root.
+- New UI in `components/`, data shapes and fixtures in `data/`, side effects and API clients in `services/`, reusable state/logic in `hooks/`.
+- Do not commit secrets. Local credentials live in `.env` (see placeholders there). For Expo client bundles, prefer `EXPO_PUBLIC_*` names in `app.config` / env when values must be embedded at build time.
+
+## Dependencies
+When adding features, prefer packages that work with Expo and the New Architecture unless there is a documented exception.

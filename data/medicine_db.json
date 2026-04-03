@@ -1,0 +1,278 @@
+{
+  "medicines": [
+    {
+      "id": "med_001",
+      "name": "Calpol",
+      "generic_name": "Paracetamol (Acetaminophen)",
+      "category": "Fever & Pain",
+      "dosage_instruction": "For fever/pain: commonly 500 mg every 6–8 hours as needed (follow label/doctor advice; maximum daily dose depends on age/liver health).",
+      "avg_price_inr": 110,
+      "alternatives": [
+        "Dolo 650",
+        "Crocin 650",
+        "Panadol",
+        "Paracetamol"
+      ]
+    },
+    {
+      "id": "med_002",
+      "name": "Augmentin",
+      "generic_name": "Amoxicillin + Clavulanic Acid",
+      "category": "Antibiotic",
+      "dosage_instruction": "Commonly 625 mg twice daily after food (dose/duration depends on infection and kidney function). Complete the course as prescribed.",
+      "avg_price_inr": 180,
+      "alternatives": [
+        "Amoxyclav",
+        "Co-amoxiclav",
+        "Augmentin Duo"
+      ]
+    },
+    {
+      "id": "med_003",
+      "name": "Pan-D",
+      "generic_name": "Pantoprazole",
+      "category": "Acid / GERD",
+      "dosage_instruction": "For acidity/GERD: commonly 40 mg once daily before food (often before breakfast). Follow prescriber guidance.",
+      "avg_price_inr": 220,
+      "alternatives": [
+        "Pantoprazole",
+        "Protonix",
+        "Pantocid",
+        "Pan-40"
+      ]
+    },
+    {
+      "id": "med_004",
+      "name": "Shelcal",
+      "generic_name": "Calcium Carbonate + Vitamin D3",
+      "category": "Calcium / Supplements",
+      "dosage_instruction": "For calcium/vitamin D: commonly 1 tablet once or twice daily after meals (as advised).",
+      "avg_price_inr": 260,
+      "alternatives": [
+        "Shelcal-D",
+        "Caltrate",
+        "Calcium + D3",
+        "Calcimax"
+      ]
+    },
+    {
+      "id": "med_005",
+      "name": "Limcee",
+      "generic_name": "Ascorbic Acid (Vitamin C)",
+      "category": "Vitamins",
+      "dosage_instruction": "Commonly 500 mg once daily after food (or as directed). Avoid excessive dosing without advice.",
+      "avg_price_inr": 160,
+      "alternatives": [
+        "Ascorbic Acid",
+        "Ester-C",
+        "Supradyn C",
+        "Vitamin C 500"
+      ]
+    },
+    {
+      "id": "med_006",
+      "name": "Telma 40",
+      "generic_name": "Telmisartan 40 mg",
+      "category": "Hypertension",
+      "dosage_instruction": "Commonly 40 mg once daily (dose may be adjusted based on BP and kidney function). Take regularly; do not stop suddenly without advice.",
+      "avg_price_inr": 210,
+      "alternatives": [
+        "Telmisartan",
+        "Micardis 40",
+        "Telma",
+        "Telma-AM"
+      ]
+    },
+    {
+      "id": "med_007",
+      "name": "Omez",
+      "generic_name": "Omeprazole",
+      "category": "Acid / GERD",
+      "dosage_instruction": "For acidity/GERD: commonly 20 mg once daily before food (often before breakfast). Follow duration prescribed.",
+      "avg_price_inr": 130,
+      "alternatives": [
+        "Omeprazole",
+        "Prilosec",
+        "Losec",
+        "Omepral"
+      ]
+    },
+    {
+      "id": "med_008",
+      "name": "Glucophage",
+      "generic_name": "Metformin",
+      "category": "Diabetes",
+      "dosage_instruction": "Commonly 500 mg once or twice daily with meals, then titrated as needed/tolerated (GI side effects can occur). Follow doctor guidance.",
+      "avg_price_inr": 140,
+      "alternatives": [
+        "Metformin",
+        "Metforal",
+        "Glucophage XR",
+        "Metformin 500/850"
+      ]
+    },
+    {
+      "id": "med_009",
+      "name": "Atorva 10",
+      "generic_name": "Atorvastatin",
+      "category": "Cholesterol",
+      "dosage_instruction": "Commonly 10 mg once daily (often at any time, with or without food). Take as prescribed; monitor liver/muscle side effects as advised.",
+      "avg_price_inr": 90,
+      "alternatives": [
+        "Lipitor",
+        "Atorvastatin",
+        "Storvas 10",
+        "Atorva"
+      ]
+    },
+    {
+      "id": "med_010",
+      "name": "Levocet",
+      "generic_name": "Levocetirizine",
+      "category": "Allergy / Antihistamine",
+      "dosage_instruction": "Commonly 5 mg once daily in the evening (or as directed). May cause drowsiness in some people.",
+      "avg_price_inr": 75,
+      "alternatives": [
+        "Xyzal",
+        "Levocetirizine 5 mg",
+        "Levocet 5"
+      ]
+    },
+    {
+      "id": "med_011",
+      "name": "Montair 10",
+      "generic_name": "Montelukast",
+      "category": "Allergy / Asthma",
+      "dosage_instruction": "Commonly 10 mg once daily in the evening (or as prescribed). Use only as directed by a clinician.",
+      "avg_price_inr": 120,
+      "alternatives": [
+        "Singulair",
+        "Montelukast",
+        "M-Kast 10"
+      ]
+    },
+    {
+      "id": "med_012",
+      "name": "Azomax 500",
+      "generic_name": "Azithromycin",
+      "category": "Antibiotic",
+      "dosage_instruction": "Commonly 500 mg once daily for 1–3 days or 500 mg on day 1 then 250 mg for days 2–5 (regimen varies by infection). Follow prescription.",
+      "avg_price_inr": 220,
+      "alternatives": [
+        "Zithromax",
+        "Azithromycin 500",
+        "Azitral",
+        "Azomax"
+      ]
+    },
+    {
+      "id": "med_013",
+      "name": "Cetzine",
+      "generic_name": "Cetirizine",
+      "category": "Allergy / Antihistamine",
+      "dosage_instruction": "Commonly 10 mg once daily (or 5 mg for some cases) as directed. Can cause mild drowsiness.",
+      "avg_price_inr": 60,
+      "alternatives": [
+        "Zyrtec",
+        "Cetirizine",
+        "Reactine"
+      ]
+    },
+    {
+      "id": "med_014",
+      "name": "Combiflam",
+      "generic_name": "Ibuprofen + Paracetamol",
+      "category": "Pain & Inflammation",
+      "dosage_instruction": "Commonly 1 tablet after food 2–3 times daily as needed (follow label/doctor guidance; avoid in ulcers/kidney disease unless advised).",
+      "avg_price_inr": 55,
+      "alternatives": [
+        "Brufen + Paracetamol",
+        "Ibuprofen + Paracetamol",
+        "Combiflam Junior"
+      ]
+    },
+    {
+      "id": "med_015",
+      "name": "Brufen",
+      "generic_name": "Ibuprofen",
+      "category": "Pain & Inflammation",
+      "dosage_instruction": "Commonly 200–400 mg after food 2–3 times daily as needed (maximum limits vary). Avoid if you have NSAID allergy or ulcer disease unless prescribed.",
+      "avg_price_inr": 65,
+      "alternatives": [
+        "Ibuprofen",
+        "Advil",
+        "Motrin"
+      ]
+    },
+    {
+      "id": "med_016",
+      "name": "Electral",
+      "generic_name": "Oral Rehydration Salts (ORS)",
+      "category": "Hydration / Diarrhea",
+      "dosage_instruction": "For dehydration due to diarrhea/vomiting: mix sachet with clean water as per label and give small sips frequently (continue to meet fluid needs).",
+      "avg_price_inr": 35,
+      "alternatives": [
+        "ORS",
+        "Electral ORS",
+        "Pedialyte (equivalent)",
+        "WHO ORS"
+      ]
+    },
+    {
+      "id": "med_017",
+      "name": "Ondem 4",
+      "generic_name": "Ondansetron",
+      "category": "Nausea / Vomiting",
+      "dosage_instruction": "Commonly 4 mg 2 times daily as needed for nausea/vomiting (dose may vary; follow doctor/label).",
+      "avg_price_inr": 70,
+      "alternatives": [
+        "Ondansetron",
+        "Zofran",
+        "Emeset 4",
+        "Ondemet"
+      ]
+    },
+    {
+      "id": "med_018",
+      "name": "Eltroxin 50",
+      "generic_name": "Levothyroxine",
+      "category": "Thyroid",
+      "dosage_instruction": "Commonly 50 mcg once daily in the morning on an empty stomach (take consistently; monitor TSH as advised).",
+      "avg_price_inr": 150,
+      "alternatives": [
+        "Thyronorm",
+        "Levothyroxine",
+        "Euthyrox (equivalent)",
+        "Eltroxin"
+      ]
+    },
+    {
+      "id": "med_019",
+      "name": "Flucostat 150",
+      "generic_name": "Fluconazole",
+      "category": "Antifungal",
+      "dosage_instruction": "Commonly 150 mg once (for vaginal candidiasis) or as prescribed for other fungal infections; do not self-medicate.",
+      "avg_price_inr": 250,
+      "alternatives": [
+        "Fluconazole 150",
+        "Diflucan",
+        "Canesten oral (equivalent)",
+        "Flucano"
+      ]
+    },
+    {
+      "id": "med_020",
+      "name": "Ecosprin 75",
+      "generic_name": "Aspirin (Acetylsalicylic Acid)",
+      "category": "Heart Health / Antiplatelet",
+      "dosage_instruction": "Commonly 75 mg once daily after food as prescribed for prevention (only take if appropriate; increased bleeding risk).",
+      "avg_price_inr": 80,
+      "alternatives": [
+        "Aspirin 75",
+        "Ecospirin",
+        "Disprin",
+        "Cardiprin"
+      ]
+    }
+  ]
+}
