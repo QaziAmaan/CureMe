@@ -1,106 +1,135 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
-import { z } from "zod";
-// databaseService removed — local DB no longer used for scan verification.
+/**
+ * visionService.ts — Medicine label OCR via Groq Vision
+ *
+ * Switched from Google Gemini → Groq vision model (llama-3.2-11b-vision-preview).
+ * Uses plain fetch() — no npm package needed.
+ * Sends the image as a base64 data URL in the OpenAI vision message format.
+ */
 
-const SYSTEM_PROMPT =
-  "You are a Medical Label Expert. Analyze this image of a medicine strip, label, or prescription. " +
-  "If the OCR/text you infer is messy or blurry, clean it up internally and reconcile it with likely Indian medicine naming. " +
-  "If you see partial brand text (e.g., 'Calp') or strength-only text (e.g., '500mg'), infer the most likely full medicine (e.g., 'Calpol 500mg') and verify it by matching against known Indian medicine names. " +
-  "Only return a name that corresponds to a real Indian marketed medicine brand or generic. " +
-  "1. Identify the main Brand Name (e.g., Calpol, Augmentin). " +
-  "2. Identify the generic composition (e.g., Paracetamol). " +
-  "3. If you see any text at all, try to match it to a known medicine. " +
-  "4. Return ONLY the medicine name (brand or generic). If you cannot confidently verify it is a real Indian medicine, return an empty string.";
+// ─── Constants ─────────────────────────────────────────────────────────────────
 
-const MedicineNameSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(60);
+const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 
-function extractStrengthSuffix(rawText: string): string {
-  const s = rawText.toLowerCase();
-  const m =
-    s.match(/\b\d+(\.\d+)?\s*(mg|mcg|iu|g)\b/i) ||
-    s.match(/\b\d+(\.\d+)?\s*(mg|mcg|iu|g)\b/i);
-  if (!m) return "";
-  const num = m[0].trim().replace(/\s+/g, " ");
-  return num;
-}
+// llama-3.2-11b-vision-preview is Groq's free vision model
+const GROQ_VISION_MODEL = "llama-3.2-11b-vision-preview";
+
+// ─── Prompt ────────────────────────────────────────────────────────────────────
+
+const VISION_SYSTEM_PROMPT =
+  "You are a Medical Label OCR Expert. Your only job is to read medicine labels, strips, and prescription images.\n" +
+  "Look at the image and identify the main medicine brand name or generic name.\n" +
+  "Rules:\n" +
+  "1. Return ONLY the medicine name — nothing else. No explanation, no punctuation after the name.\n" +
+  "2. If the label is blurry or partial (e.g. 'Calp'), infer the most likely full Indian medicine name (e.g. 'Calpol 500mg').\n" +
+  "3. Only return names of real Indian marketed medicines (e.g. Dolo 650, Augmentin 625, Pan-D, Calpol, Telma 40).\n" +
+  "4. If you cannot identify a real medicine name, return exactly: UNKNOWN\n" +
+  "5. Format: [Brand Name] [Strength] — e.g. 'Dolo 650' or 'Augmentin 625mg'";
+
+// ─── Sanitizer ─────────────────────────────────────────────────────────────────
 
 function sanitizeMedicineName(rawText: string): string {
-  // Models may return quotes, bullets, or extra formatting; we reduce to the first meaningful line.
   let s = rawText.trim();
-  s = s.replace(/```[a-zA-Z]*\n/g, "").replace(/```/g, "").trim();
-  s = s.replace(/^\s*[-*]\s*/g, "");
-  s = s.replace(/^\s*\d+\.\s*/g, "");
 
-  // If the model accidentally returns JSON-like output, try to extract the name.
+  // Strip markdown / code fences
+  s = s.replace(/```[\s\S]*?```/g, "").replace(/`/g, "").trim();
+
+  // Strip leading bullets/numbers
+  s = s.replace(/^[\s\-*•\d.]+/, "").trim();
+
+  // Extract from JSON-like output if model wraps it
   const jsonMatch =
-    s.match(/"medicine_name"\s*:\s*"([^"]+)"/i) ||
-    s.match(/medicine_name\s*:\s*"([^"]+)"/i) ||
-    s.match(/"name"\s*:\s*"([^"]+)"/i);
+    s.match(/"(?:medicine_name|name)"\s*:\s*"([^"]+)"/i) ??
+    s.match(/(?:medicine_name|name)\s*:\s*"([^"]+)"/i);
   if (jsonMatch?.[1]) s = jsonMatch[1];
 
-  // Remove surrounding quotes like "Telma 40"
+  // Strip surrounding quotes
   s = s.replace(/^["']/, "").replace(/["']$/, "");
-  s = s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)[0] ?? "";
 
-  // Keep letters/digits and common punctuation used in medicine names.
-  s = s.replace(/[^\w\s\-()./+]+/g, "").trim();
+  // Take only the first line
+  s = s.split(/\r?\n/)[0]?.trim() ?? "";
+
+  // Keep characters valid in medicine names
+  s = s.replace(/[^\w\s\-().+/]/g, "").trim();
   s = s.replace(/\s+/g, " ");
 
-  // Validate.
+  // Reject if empty or "UNKNOWN"
+  if (!s || s.toUpperCase() === "UNKNOWN" || s.length < 2) return "";
+
+  // Max 60 chars
+  return s.slice(0, 60);
+}
+
+// ─── Export ────────────────────────────────────────────────────────────────────
+
+/**
+ * Reads the medicine name from a base64-encoded photo using Groq Vision.
+ * Returns the medicine name string, or "" if identification fails.
+ */
+export async function identifyMedicine(
+  base64: string,
+  mimeType: string = "image/jpeg"
+): Promise<string> {
+  const apiKey = process.env.EXPO_PUBLIC_GROQ_API_KEY;
+  if (!apiKey) {
+    // Vision is non-critical — return empty string so the app doesn't crash
+    console.warn("[VitalAlly] EXPO_PUBLIC_GROQ_API_KEY missing — camera scan disabled.");
+    return "";
+  }
+
   try {
-    return MedicineNameSchema.parse(s);
-  } catch {
+    const dataUrl = `data:${mimeType};base64,${base64}`;
+
+    const response = await fetch(GROQ_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: GROQ_VISION_MODEL,
+        messages: [
+          { role: "system", content: VISION_SYSTEM_PROMPT },
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: "Read this medicine label and tell me the medicine name.",
+              },
+              {
+                type: "image_url",
+                image_url: { url: dataUrl },
+              },
+            ],
+          },
+        ],
+        temperature: 0.1,   // deterministic for OCR
+        max_tokens: 60,     // medicine name is short
+        stream: false,
+      }),
+    });
+
+    if (!response.ok) {
+      const err = await response.text();
+      console.warn("[VitalAlly] Vision API error:", err);
+      return "";
+    }
+
+    const data = await response.json() as {
+      choices: Array<{ message: { content: string } }>;
+    };
+
+    const raw = data.choices?.[0]?.message?.content ?? "";
+    const name = sanitizeMedicineName(raw);
+
+    // Common OCR fix: "Calp" → "Calpol"
+    if (/\bcalp\b/i.test(name) && !/calpol/i.test(name)) {
+      return name.replace(/\bcalp\b/gi, "Calpol");
+    }
+
+    return name;
+  } catch (err) {
+    console.warn("[VitalAlly] Vision scan failed:", err);
     return "";
   }
 }
-
-/**
- * Extract the medicine name from a photo (base64-encoded image).
- * @param base64 base64 string (without data: URL prefix)
- */
-export async function identifyMedicine(base64: string, mimeType: string = "image/jpeg"): Promise<string> {
-  const apiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new Error(
-      "Missing EXPO_PUBLIC_GEMINI_API_KEY. Set it in your Expo env so Gemini calls can run."
-    );
-  }
-
-  const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-  const result = await model.generateContent({
-    systemInstruction: SYSTEM_PROMPT,
-    contents: [
-      {
-        role: "user",
-        parts: [
-          { text: "Identify the medicine name from this image." },
-          {
-            inlineData: {
-              mimeType,
-              data: base64,
-            },
-          },
-        ],
-      },
-    ],
-    generationConfig: { responseMimeType: "text/plain" },
-  });
-
-  const text = result.response.text();
-  const guess = sanitizeMedicineName(text);
-
-  // Simple forgiveness for common OCR confusions.
-  if (/calp/i.test(guess) && !/calpol/i.test(guess)) {
-    return guess.replace(/calp/gi, "Calpol");
-  }
-
-  // Return the sanitized name directly — live search will resolve it.
-  return guess;
-}
-
